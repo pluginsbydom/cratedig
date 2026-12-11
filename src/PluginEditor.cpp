@@ -755,6 +755,9 @@ void Editor::refresh()
         if (path == playingPath)
             playingRow = (int) row;
     }
+    // A sound the filters hide has no row or player to stop it from, so it stops now.
+    if (playingRow < 0 && processor.preview.isPlaying())
+        processor.preview.stop();
     restoringSelection = false;
 
     syncControls();
