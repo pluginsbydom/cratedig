@@ -22,6 +22,12 @@ const juce::Colour tempoTint { 0xffb69cff }; // violet: tempo
 
 juce::Colour instrumentColour (Instrument);
 
+// The logo, a record in a crate, drawn to fit a square.
+void drawLogo (juce::Graphics&, juce::Rectangle<float> square);
+
+// The app icon: the logo on a dark rounded tile.
+juce::Image appIcon (int size);
+
 enum class Weight { medium, semibold };
 juce::Font font (float size, Weight = Weight::medium);
 

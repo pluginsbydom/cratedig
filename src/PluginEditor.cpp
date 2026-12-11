@@ -67,21 +67,6 @@ void tidyFolder (juce::Graphics& g, juce::Rectangle<float> r, const juce::Colour
     g.strokePath (p, juce::PathStrokeType (1.3f, juce::PathStrokeType::curved));
 }
 
-// The logo: a record leaning out of a crate.
-void drawLogo (juce::Graphics& g, juce::Rectangle<float> r)
-{
-    const auto disc = r.removeFromTop (r.getHeight() * 0.95f).withSizeKeepingCentre (22, 22).translated (0, -3);
-    g.setColour (palette::accent);
-    g.fillEllipse (disc);
-    g.setColour (palette::ink);
-    g.drawEllipse (disc.reduced (4.5f), 0.8f);
-    g.drawEllipse (disc.reduced (7.5f), 0.8f);
-    g.fillEllipse (disc.withSizeKeepingCentre (4, 4));
-    g.setColour (palette::text);
-    g.fillRoundedRectangle (disc.getX() - 3, disc.getCentreY() + 2, disc.getWidth() + 6, 9, 2);
-    g.setColour (palette::panel);
-    g.fillRect (disc.getX() + 1, disc.getCentreY() + 5.5f, disc.getWidth() - 2, 1.5f);
-}
 } // namespace
 
 // ---------------------------------------------------------------------------------------------
@@ -630,7 +615,7 @@ const Sample* Editor::current() const
 
 void Editor::play (const Sample& s)
 {
-    processor.preview.play (juce::File (s.path), s.kind == Kind::loop);
+    processor.preview.play (juce::File (s.path));
     playingRow = list.getSelectedRow();
     list.repaint();
     player.repaint();
@@ -891,7 +876,7 @@ void Editor::paint (juce::Graphics& g)
     g.fillRect (side.removeFromRight (1));
 
     auto brand = side.removeFromTop (78).reduced (20, 0);
-    drawLogo (g, brand.removeFromLeft (28).toFloat());
+    drawLogo (g, brand.removeFromLeft (28).toFloat().withSizeKeepingCentre (32, 32).translated (0, -1));
     brand.removeFromLeft (10);
     g.setColour (palette::text);
     g.setFont (font (25, Weight::semibold).withExtraKerningFactor (0.02f));

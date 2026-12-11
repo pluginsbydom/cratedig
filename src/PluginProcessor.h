@@ -7,14 +7,14 @@
 
 namespace cratedig
 {
-// Plays the sound being previewed into the host. Loops repeat; one-shots play once.
+// Plays the sound being previewed into the host, once through.
 class Preview
 {
 public:
     Preview();
     ~Preview();
 
-    bool play (const juce::File&, bool loop);
+    bool play (const juce::File&);
     void stop();
     bool isPlaying() const { return transport.isPlaying(); }
     juce::File currentFile() const { return current; }

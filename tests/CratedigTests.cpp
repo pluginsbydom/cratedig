@@ -5,6 +5,7 @@
 //   CratedigTests --report <folder>...         how the names in real folders are read
 //   CratedigTests --dump <folder>...           one line per sound: instrument, type, tempo, key, path
 //   CratedigTests --snapshot <png> [search]    draw the window with your library into a PNG
+//   CratedigTests --icon <png>                 draw the app icon, assets/icon.png
 
 #include "../src/PluginEditor.h"
 
@@ -194,7 +195,7 @@ void libraryRemembersFoldersAndFavorites()
     temp.deleteRecursively();
 }
 
-// Picking a sound plays it out of the plugin; one-shots stop at their end, loops keep going.
+// Picking a sound plays it out of the plugin once, then it stops.
 void previewPlaysThroughTheOutput()
 {
     const auto wav = juce::File::createTempFile (".wav");
@@ -225,13 +226,12 @@ void previewPlaysThroughTheOutput()
     };
 
     check (loudness (4) == 0, "silent before anything is picked");
-    check (processor.preview.play (wav, false), "the preview opens a wav");
+    check (processor.preview.play (wav), "the preview opens a wav");
     check (loudness (20) > 0.1f, "a picked sound is heard");
     loudness (60);
-    check (loudness (10) == 0 && ! processor.preview.isPlaying(), "a one-shot stops at its end");
-    processor.preview.play (wav, true);
-    loudness (60);
-    check (loudness (10) > 0.1f, "a loop keeps playing");
+    check (loudness (10) == 0 && ! processor.preview.isPlaying(), "it stops at its end");
+    processor.preview.play (wav);
+    check (loudness (10) > 0.1f, "picking it again plays it again");
     processor.preview.stop();
     loudness (2);
     check (loudness (4) == 0, "stop silences it");
@@ -312,6 +312,13 @@ int main (int argc, char** argv)
         return report ({ args.begin() + 1, args.size() - 1 }, false);
     if (args[0] == "--dump")
         return report ({ args.begin() + 1, args.size() - 1 }, true);
+    if (args[0] == "--icon")
+    {
+        const juce::File png (args[1]);
+        png.deleteFile();
+        juce::FileOutputStream out (png);
+        return juce::PNGImageFormat().writeImageToStream (appIcon (1024), out) ? 0 : 1;
+    }
     if (args[0] == "--snapshot")
         return snapshot (juce::File (args[1]), args[2]);
 

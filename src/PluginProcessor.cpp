@@ -14,7 +14,7 @@ Preview::~Preview()
     transport.setSource (nullptr);
 }
 
-bool Preview::play (const juce::File& file, const bool loop)
+bool Preview::play (const juce::File& file)
 {
     std::unique_ptr<juce::AudioFormatReader> reader (formats.createReaderFor (file));
     if (reader == nullptr)
@@ -22,7 +22,6 @@ bool Preview::play (const juce::File& file, const bool loop)
 
     const auto rate = reader->sampleRate;
     auto next = std::make_unique<juce::AudioFormatReaderSource> (reader.release(), true);
-    next->setLooping (loop);
     transport.setSource (next.get(), 32768, &readAhead, rate, 2);
     source = std::move (next);
     current = file;

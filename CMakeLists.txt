@@ -67,6 +67,7 @@ juce_add_plugin(Cratedig
     IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     COPY_PLUGIN_AFTER_BUILD FALSE
+    ICON_BIG assets/icon.png
 )
 
 target_sources(Cratedig PRIVATE ${CRATEDIG_SOURCES})

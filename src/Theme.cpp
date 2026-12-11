@@ -194,3 +194,41 @@ void Chip::paintButton (juce::Graphics& g, const bool highlighted, const bool do
     g.drawText (getButtonText(), inner, juce::Justification::centredLeft);
 }
 } // namespace cratedig
+
+namespace cratedig
+{
+void drawLogo (juce::Graphics& g, const juce::Rectangle<float> square)
+{
+    const auto u = juce::jmin (square.getWidth(), square.getHeight()) / 32;
+    const auto disc = juce::Rectangle<float> (22 * u, 22 * u).withCentre ({ square.getCentreX(), square.getY() + 14 * u });
+    g.setColour (palette::accent);
+    g.fillEllipse (disc);
+    g.setColour (palette::ink);
+    g.drawEllipse (disc.reduced (4.5f * u), 0.8f * u);
+    g.drawEllipse (disc.reduced (7.5f * u), 0.8f * u);
+    g.fillEllipse (disc.withSizeKeepingCentre (4 * u, 4 * u));
+
+    // A crate of three slats, the top one hiding the record's lower half.
+    const auto crate = juce::Rectangle<float> (disc.getX() - 3 * u, disc.getCentreY() + 1 * u, disc.getWidth() + 6 * u, 13 * u);
+    g.setColour (palette::text);
+    g.fillRoundedRectangle (crate, 2.2f * u);
+    g.setColour (palette::ink);
+    for (int slat = 1; slat <= 2; ++slat)
+        g.fillRect (crate.getX(), crate.getY() + (float) slat * 4.3f * u - 0.6f * u, crate.getWidth(), 1.2f * u);
+    g.setColour (palette::accent);
+    g.fillRoundedRectangle (crate.withSizeKeepingCentre (5 * u, 1.6f * u), 0.8f * u);   // a label on the middle slat
+}
+
+juce::Image appIcon (const int size)
+{
+    juce::Image image (juce::Image::ARGB, size, size, true);
+    juce::Graphics g (image);
+    const auto tile = image.getBounds().toFloat().reduced ((float) size * 0.04f);
+    g.setGradientFill (juce::ColourGradient (palette::raised, tile.getTopLeft(), palette::ink, tile.getBottomRight(), false));
+    g.fillRoundedRectangle (tile, (float) size * 0.2f);
+    g.setColour (palette::line);
+    g.drawRoundedRectangle (tile.reduced ((float) size * 0.004f), (float) size * 0.2f, (float) size * 0.008f);
+    drawLogo (g, tile.reduced (tile.getWidth() * 0.15f));
+    return image;
+}
+} // namespace cratedig

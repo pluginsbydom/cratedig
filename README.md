@@ -10,7 +10,7 @@ Cratedig reads all of this from the file and folder names, the same names that s
 - **Browse**: **All sounds**, **One-shots**, **Loops** and **Favorites**.
 - **Filters**: click instrument chips to keep only those instruments. The number on each chip is how many sounds it would show. Click a piano key to keep one key, and **Major** or **Minor** to keep one mode. Drag both ends of the tempo slider to keep a BPM range. In a DAW, **Project 128** keeps sounds at the project's tempo.
 - **Search** matches every word you type against the file name, the pack and the instrument.
-- **Listen**: click a row to play it. Up and down arrows step through the list and play each sound, space plays and stops, Escape stops. Loops repeat, one-shots play once. The volume slider is at the bottom right.
+- **Listen**: click a row to play it once. Up and down arrows step through the list and play each sound, space plays and stops, Escape stops. The volume slider is at the bottom right.
 - **Use a sound**: drag a row, or the big waveform at the bottom, into FL Studio's playlist, channel rack or any sampler. Right-click a row to show it in Explorer or copy its path.
 - **Sort**: click a column title. **Shuffle** puts the results in a random order.
 - **Favorites**: click the star at the end of a row.
@@ -47,4 +47,4 @@ Needs Windows 10 or 11, Visual Studio 2022 with **Desktop development with C++**
 
 The VST3 and the standalone app are in `build-ninja/Cratedig_artefacts/Release`.
 
-`CratedigTests.exe --snapshot window.png [search]` draws the window with your library into a PNG.
+`CratedigTests.exe --snapshot window.png [search]` draws the window with your library into a PNG. `CratedigTests.exe --icon assets/icon.png` redraws the app icon from the logo in `src/Theme.cpp`.
