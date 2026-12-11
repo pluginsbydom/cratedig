@@ -1,0 +1,4 @@
+build-ninja/
+.vs/
+.idea/
+installer/build/
