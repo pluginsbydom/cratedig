@@ -19,6 +19,10 @@ constexpr int instrumentCount = (int) Instrument::other + 1;
 
 juce::String instrumentName (Instrument);
 
+// A stable lowercase name for saving, such as "hihat".
+juce::String instrumentId (Instrument);
+std::optional<Instrument> instrumentFromId (const juce::String&);
+
 // tonic is a pitch class, 0 = C, or -1 when the name gives no key.
 struct Key
 {
@@ -42,6 +46,20 @@ struct Sample
     int bpm = 0;          // 0 when the name gives none
     Key key;
 };
+
+// What the user set by hand on one sound. An empty field keeps what the name says.
+struct Correction
+{
+    std::optional<Instrument> instrument;
+    std::optional<Kind> kind;
+    std::optional<Key> key;   // Key{} means the user says "no key"
+    std::optional<int> bpm;   // 0 means the user says "no tempo"
+
+    bool isEmpty() const { return ! instrument && ! kind && ! key && ! bpm; }
+    bool operator== (const Correction&) const = default;
+};
+
+Sample corrected (Sample, const Correction&);
 
 // Reads what a sample is from its file and folder names alone.
 Sample classify (const juce::File& root, const juce::File& file);

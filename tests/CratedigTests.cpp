@@ -1,5 +1,5 @@
 // Checks what a user sees: how sounds are labelled, what each filter keeps, and that
-// the library remembers folders and favorites.
+// the library remembers folders, favorites and the tags the user set by hand.
 //
 //   CratedigTests                              run the checks
 //   CratedigTests --report <folder>...         how the names in real folders are read
@@ -192,6 +192,109 @@ void libraryRemembersFoldersAndFavorites()
         reopened.removeFolder (sounds);
         reopened.waitForScan();
         check (reopened.samples()->empty(), "removing the folder removes its sounds");
+    }
+    temp.deleteRecursively();
+}
+
+void correctionsReplaceWhatTheNameSays()
+{
+    const juce::File root ("C:\\Library");
+    const auto s = classify (root, root.getChildFile ("Keys/Lofi_Rhodes_Chords_90_C#m.wav"));
+
+    const auto same = corrected (s, {});
+    check (same.instrument == Instrument::keys && same.kind == Kind::loop && same.bpm == 90 && same.key.toString() == "C#m",
+           "an empty correction keeps what the name says");
+
+    const auto edited = corrected (s, { .instrument = Instrument::synth, .kind = Kind::oneShot, .key = Key { 9, true }, .bpm = 120 });
+    check (edited.instrument == Instrument::synth && edited.kind == Kind::oneShot && edited.key.toString() == "Am" && edited.bpm == 120,
+           "a correction replaces every field it sets");
+
+    const auto cleared = corrected (s, { .key = Key {}, .bpm = 0 });
+    check (! cleared.key.isKnown() && cleared.bpm == 0, "a correction can say there is no key and no tempo");
+    check (cleared.instrument == Instrument::keys && cleared.kind == Kind::loop && cleared.path == s.path,
+           "fields a correction leaves empty keep what the name says");
+}
+
+void libraryKeepsCorrections()
+{
+    const auto temp = juce::File::createTempFile ("cratedig");
+    const auto sounds = temp.getChildFile ("Sounds");
+    const auto storage = temp.getChildFile ("Storage");
+    for (auto* p : { "Pack/Keys/Rhodes_Chords_90_C#m.wav", "Pack/Loops/Guitar_Loop_120_Dm.wav", "Pack/Kicks/Kick_1.wav" })
+    {
+        sounds.getChildFile (p).create();
+        sounds.getChildFile (p).replaceWithText ("x");
+    }
+    const auto rhodes = sounds.getChildFile ("Pack/Keys/Rhodes_Chords_90_C#m.wav").getFullPathName();
+    const auto guitar = sounds.getChildFile ("Pack/Loops/Guitar_Loop_120_Dm.wav").getFullPathName();
+    const auto kick = sounds.getChildFile ("Pack/Kicks/Kick_1.wav").getFullPathName();
+
+    auto find = [] (const Library& library, const juce::String& path)
+    {
+        for (auto& s : *library.samples())
+            if (s.path == path)
+                return s;
+        return Sample {};
+    };
+    auto showsEdits = [&] (const Library& library, const juce::String& when)
+    {
+        const auto r = find (library, rhodes), g = find (library, guitar);
+        check (r.instrument == Instrument::synth && r.kind == Kind::oneShot && r.key.toString() == "Am" && r.bpm == 120,
+               when + ": the edited instrument, type, key and tempo show");
+        check (! g.key.isKnown() && g.bpm == 0 && g.instrument == Instrument::guitar && g.kind == Kind::loop,
+               when + ": no key and no tempo show, the rest stays detected");
+        check (find (library, kick).instrument == Instrument::kick, when + ": unedited sounds keep what the name says");
+    };
+
+    {
+        Library library (storage);
+        library.addFolder (sounds);
+        library.waitForScan();
+        library.setCorrection (rhodes, { .instrument = Instrument::synth, .kind = Kind::oneShot, .key = Key { 9, true }, .bpm = 120 });
+        library.setCorrection (guitar, { .key = Key {}, .bpm = 0 });
+        showsEdits (library, "after editing");
+
+        library.rescan();
+        library.waitForScan();
+        showsEdits (library, "after a rescan");
+    }
+    {
+        Library reopened (storage);
+        reopened.waitForScan();
+        showsEdits (reopened, "after reopening");
+
+        reopened.setCorrection (rhodes, {});
+        const auto r = find (reopened, rhodes);
+        check (r.instrument == Instrument::keys && r.kind == Kind::loop && r.key.toString() == "C#m" && r.bpm == 90,
+               "resetting brings back what the name says");
+        check (reopened.correctionFor (rhodes).isEmpty(), "a reset sound has no correction");
+    }
+    check (Library (storage).correctionFor (rhodes).isEmpty(), "a reset is remembered");
+
+    // settings.json is the user's file and may hold anything.
+    const auto settings = storage.getChildFile ("settings.json");
+    auto writeSettings = [&] (const juce::String& corrections)
+    {
+        settings.replaceWithText ("{\"folders\": [" + juce::JSON::toString (sounds.getFullPathName()) + "], \"corrections\": " + corrections + "}");
+    };
+    writeSettings ("\"nonsense\"");
+    {
+        Library library (storage);
+        library.waitForScan();
+        check (find (library, rhodes).key.toString() == "C#m", "a corrections list that is not a list is ignored");
+    }
+    writeSettings ("{" + juce::JSON::toString (rhodes) + ": {\"instrument\": \"tuba\", \"kind\": 7, \"key\": \"H#\", \"bpm\": \"fast\"}, "
+                   + juce::JSON::toString (guitar) + ": [1, 2], "
+                   + juce::JSON::toString (kick) + ": {\"bpm\": 5000, \"key\": \"Em\"}}");
+    {
+        Library library (storage);
+        library.waitForScan();
+        const auto r = find (library, rhodes);
+        check (r.instrument == Instrument::keys && r.kind == Kind::loop && r.key.toString() == "C#m" && r.bpm == 90,
+               "unknown values in a correction are dropped");
+        check (library.correctionFor (rhodes).isEmpty() && library.correctionFor (guitar).isEmpty(), "unreadable corrections are forgotten");
+        const auto k = find (library, kick);
+        check (k.key.toString() == "Em" && k.bpm == 0, "the readable fields of a correction still apply");
     }
     temp.deleteRecursively();
 }
@@ -403,6 +506,8 @@ int main (int argc, char** argv)
     classifierReadsNames();
     filtersKeepTheRightSounds();
     libraryRemembersFoldersAndFavorites();
+    correctionsReplaceWhatTheNameSays();
+    libraryKeepsCorrections();
     previewPlaysThroughTheOutput();
     std::cout << (failures == 0 ? "All checks passed\n" : juce::String (failures) + " checks failed\n");
     return failures == 0 ? 0 : 1;

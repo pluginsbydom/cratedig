@@ -335,6 +335,31 @@ juce::String instrumentName (const Instrument i)
     return {};
 }
 
+juce::String instrumentId (const Instrument i)
+{
+    static const char* ids[instrumentCount] { "drums", "kick", "snare", "clap", "hihat", "cymbal", "tom",
+                                              "percussion", "808", "bass", "vocals", "guitar", "keys", "synth",
+                                              "strings", "brass", "bells", "fx", "other" };
+    return ids[(size_t) i];
+}
+
+std::optional<Instrument> instrumentFromId (const juce::String& id)
+{
+    for (int i = 0; i < instrumentCount; ++i)
+        if (instrumentId ((Instrument) i) == id)
+            return (Instrument) i;
+    return {};
+}
+
+Sample corrected (Sample s, const Correction& c)
+{
+    s.instrument = c.instrument.value_or (s.instrument);
+    s.kind = c.kind.value_or (s.kind);
+    s.key = c.key.value_or (s.key);
+    s.bpm = c.bpm.value_or (s.bpm);
+    return s;
+}
+
 juce::String pitchName (const int pitchClass)
 {
     static const char* names[] { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
