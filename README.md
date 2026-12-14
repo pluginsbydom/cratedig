@@ -4,6 +4,15 @@ Cratedig is a sample browser for the sound folders you already have, as a VST3 p
 
 Cratedig reads all of this from the file and folder names, the same names that sample packs and Splice already use: `OS_4AM_90_Perc_Loop_Kingston_1.wav` is a percussion loop at 90 BPM, and `Cymatics - 808 Mob 808 1 - C.wav` is an 808 one-shot in C. It never moves, renames or changes your files.
 
+## Install
+
+Run `Cratedig-<version>-Setup.exe` on Windows 10 or 11 (64-bit). It asks whether to install for all users or just you:
+
+- **All users** (needs admin) puts the VST3 in `C:\Program Files\Common Files\VST3`, where FL Studio already looks.
+- **Just me** puts it in `%LOCALAPPDATA%\Programs\Common\VST3`. Add that folder to FL Studio's plugin search paths.
+
+The standalone app is optional and gets a Start menu entry. Then, in FL Studio, open Options > Manage plugins and click Find installed plugins. Uninstall from Windows Settings > Apps; your folders and favorites in `%APPDATA%\Cratedig` stay.
+
 ## Use it
 
 - **Folders**: click **+ Add folder** in the sidebar. Cratedig looks through it and its subfolders in the background and remembers it. Hover a folder and click **×** to forget it, or click its name to open it in Explorer. **Rescan** picks up sounds you added or deleted since.
@@ -43,8 +52,11 @@ Needs Windows 10 or 11, Visual Studio 2022 with **Desktop development with C++**
 ```powershell
 ./scripts/build.ps1          # builds and runs the tests
 ./scripts/install-vst3.ps1   # copies the VST3 to the per-user VST3 folder; -SystemWide for all users
+./scripts/make-installer.ps1 # builds, tests and packages dist/Cratedig-<version>-Setup.exe; -SkipBuild to reuse the build
 ```
+
+The installer needs Inno Setup 6.6 or later, installed or in the workspace's `..\.tools\innosetup7`. The C++ runtime is linked in, so users need no VC++ redistributable.
 
 The VST3 and the standalone app are in `build-ninja/Cratedig_artefacts/Release`.
 
-`CratedigTests.exe --snapshot window.png [search]` draws the window with your library into a PNG. `CratedigTests.exe --icon assets/icon.png` redraws the app icon from the logo in `src/Theme.cpp`.
+`CratedigTests.exe --snapshot window.png [search]` draws the window with your library into a PNG. `CratedigTests.exe --icon assets/icon.png` redraws the app icon from the logo in `src/Theme.cpp`, and `CratedigTests.exe --installer-art installer` redraws the installer's icon and wizard art from it.

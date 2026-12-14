@@ -6,6 +6,7 @@
 //   CratedigTests --dump <folder>...           one line per sound: instrument, type, tempo, key, path
 //   CratedigTests --snapshot <png> [search]    draw the window with your library into a PNG
 //   CratedigTests --icon <png>                 draw the app icon, assets/icon.png
+//   CratedigTests --installer-art <folder>     draw the installer's icon, wizard panels and badges into installer/
 
 #include "../src/PluginEditor.h"
 
@@ -299,6 +300,86 @@ int snapshot (const juce::File& png, const juce::String& query)
     std::cout << "Wrote " << png.getFullPathName() << "\n";
     return 0;
 }
+
+bool writePng (const juce::Image& image, const juce::File& file)
+{
+    file.deleteFile();
+    juce::FileOutputStream out (file);
+    return out.openedOk() && juce::PNGImageFormat().writeImageToStream (image, out);
+}
+
+// The installer's art: cratedig.ico, the wizard's side panel and its header badge at 100..200% scale.
+int installerArt (const juce::File& folder)
+{
+    folder.createDirectory();
+    bool ok = true;
+
+    for (const int percent : { 100, 125, 150, 175, 200 })
+    {
+        const auto s = (float) percent / 100.0f;
+        const auto w = juce::roundToInt (164 * s), h = juce::roundToInt (314 * s);
+        juce::Image side (juce::Image::ARGB, w, h, true);
+        {
+            juce::Graphics g (side);
+            g.setGradientFill (juce::ColourGradient (palette::raised, 0, 0, palette::ink, 0, (float) h, false));
+            g.fillAll();
+            drawLogo (g, juce::Rectangle<float> (96 * s, 96 * s).withCentre ({ (float) w / 2, 86 * s }));
+
+            // A short stack of instrument chips, like the filters.
+            const Instrument chips[] { Instrument::kick, Instrument::bass808, Instrument::keys, Instrument::vocals, Instrument::synth };
+            for (int i = 0; i < 5; ++i)
+            {
+                const auto chip = juce::Rectangle<float> (14 * s, (160 + 14 * (float) i) * s, ((float) w - 28 * s) * (1.0f - 0.13f * (float) i), 9 * s);
+                g.setColour (instrumentColour (chips[i]).withAlpha (0.85f));
+                g.fillRoundedRectangle (chip, 4.5f * s);
+            }
+
+            g.setColour (palette::text);
+            g.setFont (font (27 * s, Weight::semibold));
+            g.drawText ("Cratedig", juce::Rectangle<float> (14 * s, 236 * s, (float) w - 28 * s, 32 * s), juce::Justification::left);
+            g.setColour (palette::muted);
+            g.setFont (font (12.5f * s));
+            g.drawText ("dig through your own sounds", juce::Rectangle<float> (14 * s, 268 * s, (float) w - 20 * s, 18 * s),
+                        juce::Justification::left);
+        }
+        ok &= writePng (side, folder.getChildFile ("wizard-" + juce::String (percent) + ".png"));
+        ok &= writePng (appIcon (juce::roundToInt (55 * s)), folder.getChildFile ("badge-" + juce::String (percent) + ".png"));
+    }
+
+    // An .ico of PNG frames, which Windows reads from Vista on.
+    const int sizes[] { 256, 64, 48, 32, 24, 16 };
+    juce::Array<juce::MemoryBlock> frames;
+    for (const auto size : sizes)
+    {
+        juce::MemoryOutputStream png;
+        juce::PNGImageFormat().writeImageToStream (appIcon (size), png);
+        frames.add (png.getMemoryBlock());
+    }
+    juce::MemoryOutputStream ico;
+    ico.writeShort (0);
+    ico.writeShort (1);
+    ico.writeShort ((short) frames.size());
+    auto offset = 6 + 16 * frames.size();
+    for (int i = 0; i < frames.size(); ++i)
+    {
+        const auto dim = (char) (sizes[i] >= 256 ? 0 : sizes[i]);
+        ico.writeByte (dim);
+        ico.writeByte (dim);
+        ico.writeByte (0);       // no palette
+        ico.writeByte (0);
+        ico.writeShort (1);      // planes
+        ico.writeShort (32);     // bits per pixel
+        ico.writeInt ((int) frames[i].getSize());
+        ico.writeInt (offset);
+        offset += (int) frames[i].getSize();
+    }
+    for (const auto& frame : frames)
+        ico.write (frame.getData(), frame.getSize());
+    ok &= folder.getChildFile ("cratedig.ico").replaceWithData (ico.getData(), ico.getDataSize());
+
+    std::cout << (ok ? "Wrote" : "Could not write") << " the installer art in " << folder.getFullPathName() << "\n";
+    return ok ? 0 : 1;
+}
 } // namespace
 
 int main (int argc, char** argv)
@@ -313,12 +394,9 @@ int main (int argc, char** argv)
     if (args[0] == "--dump")
         return report ({ args.begin() + 1, args.size() - 1 }, true);
     if (args[0] == "--icon")
-    {
-        const juce::File png (args[1]);
-        png.deleteFile();
-        juce::FileOutputStream out (png);
-        return juce::PNGImageFormat().writeImageToStream (appIcon (1024), out) ? 0 : 1;
-    }
+        return writePng (appIcon (1024), juce::File (args[1])) ? 0 : 1;
+    if (args[0] == "--installer-art")
+        return installerArt (juce::File (args[1]));
     if (args[0] == "--snapshot")
         return snapshot (juce::File (args[1]), args[2]);
 
