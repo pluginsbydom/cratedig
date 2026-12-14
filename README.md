@@ -25,7 +25,7 @@ The standalone app is optional and gets a Start menu entry. Then, in FL Studio, 
 - **Favorites**: click the star at the end of a row.
 - **Fix a tag**: when a name gives the wrong instrument, type, key or tempo, right-click the row and pick the right one. A small dot marks the values you set. **Reset to detected** goes back to what the name says. Your edits survive rescans and are kept with your favorites.
 
-Cratedig keeps its folder list, favorites and index in `%APPDATA%\Cratedig` on Windows and `~/Library/Application Support/Cratedig` on macOS. Every open Cratedig window shares them.
+Cratedig keeps its folder list, favorites, tag edits and index in `%APPDATA%\Cratedig` on Windows and `~/Library/Application Support/Cratedig` on macOS. Every open Cratedig window shares them.
 
 In FL Studio, load Cratedig as a generator from the plugin database. It plays the preview through its mixer track.
 
