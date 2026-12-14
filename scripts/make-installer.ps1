@@ -29,5 +29,5 @@ if (-not $iscc) { throw 'Inno Setup was not found. Install it from https://jrsof
 
 & $iscc /Q "/DAppVersion=$version" "/DArtefacts=$artefacts" (Join-Path $projectRoot 'installer\Cratedig.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed.' }
-$setup = Join-Path $projectRoot "dist\Cratedig-$version-Setup.exe"
+$setup = Join-Path $projectRoot "dist\Cratedig-Setup.exe"
 Write-Host ("Installer: {0}  {1:N1} MB" -f $setup, ((Get-Item -LiteralPath $setup).Length / 1MB))

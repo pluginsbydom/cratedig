@@ -6,12 +6,12 @@ Cratedig reads all of this from the file and folder names, the same names that s
 
 ## Install
 
-Run `Cratedig-<version>-Setup.exe` on Windows 10 or 11 (64-bit). It asks whether to install for all users or just you:
+Run `Cratedig-Setup.exe` on Windows 10 or 11 (64-bit). It asks whether to install for all users or just you:
 
 - **All users** (needs admin) puts the VST3 in `C:\Program Files\Common Files\VST3`, where FL Studio already looks.
 - **Just me** puts it in `%LOCALAPPDATA%\Programs\Common\VST3`. Add that folder to FL Studio's plugin search paths.
 
-The standalone app is optional and gets a Start menu entry. Then, in FL Studio, open Options > Manage plugins and click Find installed plugins. Uninstall from Windows Settings > Apps; your folders and favorites in `%APPDATA%\Cratedig` stay.
+The standalone app is optional and gets a Start menu entry. Then, in FL Studio, open Options > Manage plugins and click Find installed plugins. Uninstall from Windows Settings > Apps; your folders, favorites and tag edits in `%APPDATA%\Cratedig` stay.
 
 ## Use it
 
@@ -53,7 +53,7 @@ Needs Windows 10 or 11, Visual Studio 2022 with **Desktop development with C++**
 ```powershell
 ./scripts/build.ps1          # builds and runs the tests
 ./scripts/install-vst3.ps1   # copies the VST3 to the per-user VST3 folder; -SystemWide for all users
-./scripts/make-installer.ps1 # builds, tests and packages dist/Cratedig-<version>-Setup.exe; -SkipBuild to reuse the build
+./scripts/make-installer.ps1 # builds, tests and packages dist/Cratedig-Setup.exe; -SkipBuild to reuse the build
 ```
 
 The installer needs Inno Setup 6.6 or later, installed or in the workspace's `..\.tools\innosetup7`. The C++ runtime is linked in, so users need no VC++ redistributable.

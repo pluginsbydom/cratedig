@@ -29,7 +29,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir=..\dist
-OutputBaseFilename=Cratedig-{#AppVersion}-Setup
+OutputBaseFilename=Cratedig-Setup
 SetupIconFile=cratedig.ico
 UninstallDisplayIcon={app}\cratedig.ico
 UninstallDisplayName=Cratedig {#AppVersion}
@@ -91,12 +91,12 @@ begin
       'Cratedig is installed in ' + Folder + '.' + #13#10#13#10 +
       'In FL Studio, open Options > Manage plugins and click Find installed plugins. ' +
       'Cratedig then appears under Generators.' + #13#10#13#10 +
-      'Your folders and favorites are kept in %APPDATA%\Cratedig, and uninstalling leaves them there.'
+      'Your folders, favorites and tag edits are kept in %APPDATA%\Cratedig, and uninstalling leaves them there.'
   else
     WizardForm.FinishedLabel.Caption :=
       'Cratedig is installed for you only, in ' + Folder + '.' + #13#10#13#10 +
       'FL Studio does not look in this folder by default. In Options > Manage plugins, ' +
       'add it to the plugin search paths, then click Find installed plugins.' + #13#10#13#10 +
-      'Your folders and favorites are kept in %APPDATA%\Cratedig, and uninstalling leaves them there.';
+      'Your folders, favorites and tag edits are kept in %APPDATA%\Cratedig, and uninstalling leaves them there.';
   WizardForm.AdjustLabelHeight(WizardForm.FinishedLabel);
 end;
