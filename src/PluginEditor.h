@@ -67,6 +67,17 @@ private:
     int hovered = -1;
 };
 
+// The FOLDERS title, which shows or hides the folder list under it.
+class FolderHeader : public juce::Button
+{
+public:
+    explicit FolderHeader (Editor& e);
+
+private:
+    void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+    Editor& owner;
+};
+
 class NavItem : public juce::Button
 {
 public:
@@ -181,6 +192,7 @@ private:
 
     NavItem allSounds { "All sounds", "all" }, oneShots { "One-shots", "oneshot" }, loops { "Loops", "loop" },
         favorites { "Favorites", "star" };
+    FolderHeader folderHeader { *this };
     FolderList folderList { *this };
     Chip addFolder { "+  Add folder" }, rescan { "Rescan" }, addFirstFolder { "+  Add a sample folder" };
 

@@ -71,6 +71,7 @@ public:
     // What the window showed last, so closing and reopening it keeps the search.
     Filter filter;
     int sort = 0;
+    bool foldersOpen = false;
 
 private:
     std::atomic<double> tempo { 0 };

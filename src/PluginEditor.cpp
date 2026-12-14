@@ -289,6 +289,44 @@ void FolderList::mouseDown (const juce::MouseEvent& e)
 
 // ---------------------------------------------------------------------------------------------
 
+FolderHeader::FolderHeader (Editor& e) : juce::Button ("Folders"), owner (e)
+{
+    setMouseCursor (juce::MouseCursor::PointingHandCursor);
+}
+
+void FolderHeader::paintButton (juce::Graphics& g, const bool highlighted, bool)
+{
+    auto r = getLocalBounds().reduced (8, 0);
+    if (highlighted)
+    {
+        g.setColour (palette::raised.withAlpha (0.6f));
+        g.fillRoundedRectangle (r.toFloat(), 6);
+    }
+    r.removeFromLeft (16);
+    const auto title = font (11.5f, Weight::semibold).withExtraKerningFactor (0.08f);
+    g.setFont (title);
+    g.setColour (highlighted ? palette::muted : palette::faint);
+    g.drawText ("FOLDERS", r, juce::Justification::centredLeft);
+    r.removeFromLeft (juce::GlyphArrangement::getStringWidthInt (title, "FOLDERS") + 8);
+
+    if (const auto count = owner.library.folders().size(); count > 0)
+    {
+        g.setFont (font (12, Weight::semibold));
+        g.drawText (juce::String (count), r, juce::Justification::centredLeft);
+    }
+
+    // Points right when closed, down when open.
+    const auto c = r.removeFromRight (30).toFloat().getCentre();
+    juce::Path chevron;
+    chevron.startNewSubPath (-2.5f, -4.5f);
+    chevron.lineTo (2.0f, 0.0f);
+    chevron.lineTo (-2.5f, 4.5f);
+    chevron.applyTransform (juce::AffineTransform::rotation (getToggleState() ? juce::MathConstants<float>::halfPi : 0.0f).translated (c));
+    g.strokePath (chevron, juce::PathStrokeType (1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+}
+
+// ---------------------------------------------------------------------------------------------
+
 NavItem::NavItem (const juce::String& label, juce::String g) : juce::Button (label), glyph (std::move (g))
 {
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
@@ -514,7 +552,17 @@ Editor::Editor (Processor& p)
     loops.onClick = [this] { processor.filter.kind = Kind::loop; processor.filter.favoritesOnly = false; refresh(); };
     favorites.onClick = [this] { processor.filter.kind.reset(); processor.filter.favoritesOnly = true; refresh(); };
 
-    addAndMakeVisible (folderList);
+    folderHeader.setClickingTogglesState (true);
+    folderHeader.setToggleState (processor.foldersOpen, juce::dontSendNotification);
+    folderHeader.setTooltip ("Show or hide the folders Cratedig looks in");
+    folderHeader.onClick = [this]
+    {
+        processor.foldersOpen = folderHeader.getToggleState();
+        resized();
+        repaint();
+    };
+    addAndMakeVisible (folderHeader);
+    addChildComponent (folderList);
     for (auto* b : { &addFolder, &rescan, &addFirstFolder, &shuffle, &clear })
     {
         b->setClickingTogglesState (false);
@@ -821,8 +869,12 @@ void Editor::resized()
     side.removeFromTop (78);
     for (auto* nav : { &allSounds, &oneShots, &loops, &favorites })
         nav->setBounds (side.removeFromTop (38));
-    side.removeFromTop (44);
-    folderList.setBounds (side.removeFromTop (folderList.idealHeight()));
+    side.removeFromTop (12);
+    folderHeader.setBounds (side.removeFromTop (30));
+    folderHeader.repaint();   // the folder count may have changed
+    folderList.setVisible (processor.foldersOpen);
+    if (processor.foldersOpen)
+        folderList.setBounds (side.removeFromTop (folderList.idealHeight()));
     side.removeFromTop (10);
     auto buttons = side.removeFromTop (30).reduced (16, 0);
     addFolder.setBounds (buttons.removeFromLeft (addFolder.idealWidth()));
@@ -881,10 +933,6 @@ void Editor::paint (juce::Graphics& g)
     g.setColour (palette::text);
     g.setFont (font (25, Weight::semibold).withExtraKerningFactor (0.02f));
     g.drawText ("Cratedig", brand, juce::Justification::centredLeft);
-
-    g.setFont (font (11.5f, Weight::semibold).withExtraKerningFactor (0.08f));
-    g.setColour (palette::faint);
-    g.drawText ("FOLDERS", folderList.getBounds().translated (24, -30).withHeight (20), juce::Justification::centredLeft);
 
     // Scan status at the foot of the sidebar.
     {
