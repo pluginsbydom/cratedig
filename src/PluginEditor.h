@@ -177,6 +177,7 @@ private:
 
     void play (const Sample&);
     void showMenu (const Sample&);
+    void editTempo (const juce::String& path, int bpm);
     void syncControls();
     void layoutChips (juce::Rectangle<int> area);
     juce::Rectangle<int> listArea() const;
@@ -189,6 +190,7 @@ private:
     bool wasPlaying = false;
     juce::Random shuffleSeed;
     std::unique_ptr<juce::FileChooser> chooser;
+    std::unique_ptr<juce::AlertWindow> tempoDialog;
 
     NavItem allSounds { "All sounds", "all" }, oneShots { "One-shots", "oneshot" }, loops { "Loops", "loop" },
         favorites { "Favorites", "star" };

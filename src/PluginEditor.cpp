@@ -39,7 +39,7 @@ void drawPlayButton (juce::Graphics& g, const juce::Rectangle<float> area, const
     g.fillPath (playTriangle (area));
 }
 
-void drawPill (juce::Graphics& g, juce::Rectangle<float> area, const juce::String& text, const juce::Colour colour)
+juce::Rectangle<float> drawPill (juce::Graphics& g, juce::Rectangle<float> area, const juce::String& text, const juce::Colour colour)
 {
     const auto f = font (13, Weight::semibold);
     area = area.withWidth (juce::jmin (area.getWidth(), (float) juce::GlyphArrangement::getStringWidthInt (f, text) + 18));
@@ -48,6 +48,14 @@ void drawPill (juce::Graphics& g, juce::Rectangle<float> area, const juce::Strin
     g.setColour (colour);
     g.setFont (f);
     g.drawText (text, area, juce::Justification::centred);
+    return area;
+}
+
+// The small dot after a value the user set by hand.
+void drawEditedMark (juce::Graphics& g, const float x, const float centreY)
+{
+    g.setColour (palette::accent);
+    g.fillEllipse (x, centreY - 2, 4, 4);
 }
 
 juce::String kindName (const Kind k) { return k == Kind::loop ? "Loop" : "One-shot"; }
@@ -724,7 +732,81 @@ void Editor::showMenu (const Sample& s)
 #endif
     menu.addItem ("Copy file path", [file] { juce::SystemClipboard::copyTextToClipboard (file.getFullPathName()); });
     menu.addItem (fav ? "Remove from favorites" : "Add to favorites", [this, path = s.path] { library.toggleFavorite (path); });
+
+    // Each choice changes one field and keeps the others the user already set.
+    const auto path = s.path;
+    auto edit = [this, path] (auto change)
+    {
+        return [this, path, change]
+        {
+            auto c = library.correctionFor (path);
+            change (c);
+            library.setCorrection (path, c);
+        };
+    };
+
+    juce::PopupMenu instruments;
+    for (int i = 0; i < instrumentCount; ++i)
+    {
+        const auto instrument = (Instrument) i;
+        instruments.addItem (instrumentName (instrument), true, s.instrument == instrument,
+                             edit ([instrument] (Correction& c) { c.instrument = instrument; }));
+    }
+
+    juce::PopupMenu kinds;
+    for (const auto kind : { Kind::oneShot, Kind::loop })
+        kinds.addItem (kindName (kind), true, s.kind == kind, edit ([kind] (Correction& c) { c.kind = kind; }));
+
+    // Major and minor side by side, so each line is one tonic.
+    juce::PopupMenu keys;
+    for (const bool inMinor : { false, true })
+    {
+        if (inMinor)
+            keys.addColumnBreak();
+        keys.addSectionHeader (inMinor ? "Minor" : "Major");
+        for (int tonic = 0; tonic < 12; ++tonic)
+        {
+            const Key key { tonic, inMinor };
+            keys.addItem (key.toString(), true, s.key == key, edit ([key] (Correction& c) { c.key = key; }));
+        }
+        if (! inMinor)
+        {
+            keys.addSeparator();
+            keys.addItem ("No key", true, ! s.key.isKnown(), edit ([] (Correction& c) { c.key = Key {}; }));
+        }
+    }
+
+    menu.addSeparator();
+    menu.addSubMenu ("Instrument", instruments);
+    menu.addSubMenu ("Type", kinds);
+    menu.addSubMenu ("Key", keys);
+    menu.addItem (juce::String::fromUTF8 ("Tempo\xe2\x80\xa6"), [this, path, bpm = s.bpm] { editTempo (path, bpm); });
+    menu.addItem ("Reset to detected", ! library.correctionFor (path).isEmpty(), false, [this, path] { library.setCorrection (path, {}); });
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this).withMousePosition());
+}
+
+void Editor::editTempo (const juce::String& path, const int bpm)
+{
+    tempoDialog = std::make_unique<juce::AlertWindow> ("Tempo", "Beats per minute. Leave it empty for no tempo.",
+                                                     juce::MessageBoxIconType::NoIcon, this);
+    tempoDialog->setLookAndFeel (&theme);
+    tempoDialog->addTextEditor ("bpm", bpm > 0 ? juce::String (bpm) : juce::String());
+    tempoDialog->getTextEditor ("bpm")->setInputRestrictions (3, "0123456789");
+    tempoDialog->addButton ("OK", 1, juce::KeyPress (juce::KeyPress::returnKey));
+    tempoDialog->addButton ("Cancel", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+    tempoDialog->enterModalState (true, juce::ModalCallbackFunction::create ([editor = SafePointer<Editor> (this), path] (const int result)
+    {
+        if (editor == nullptr)
+            return;
+        const auto text = editor->tempoDialog->getTextEditorContents ("bpm").trim();
+        editor->tempoDialog.reset();
+        const auto typed = text.getIntValue();   // 0 when empty, which means no tempo
+        if (result != 1 || (text.isNotEmpty() && (typed < 1 || typed > 999)))
+            return;
+        auto c = editor->library.correctionFor (path);
+        c.bpm = typed;
+        editor->library.setCorrection (path, c);
+    }));
 }
 
 void Editor::refresh()
@@ -1126,17 +1208,26 @@ void Editor::Row::paint (juce::Graphics& g)
     g.setFont (font (13));
     g.drawText (s.pack, name.withTrimmedBottom (8), juce::Justification::topLeft, true);
 
-    drawPill (g, c.instrument.toFloat().withSizeKeepingCentre ((float) c.instrument.getWidth() - 10, 24).withX ((float) c.instrument.getX()),
-              instrumentName (s.instrument), tint);
+    const auto edited = owner.library.correctionFor (s.path);
+    const auto centreY = bounds.getCentreY();
+    const auto pill = drawPill (g, c.instrument.toFloat().withSizeKeepingCentre ((float) c.instrument.getWidth() - 10, 24).withX ((float) c.instrument.getX()),
+                                instrumentName (s.instrument), tint);
+    if (edited.instrument)
+        drawEditedMark (g, pill.getRight() + 5, centreY);
 
+    auto value = [&] (const juce::String& text, juce::Rectangle<int> column, const juce::Colour colour, const bool byHand)
+    {
+        g.setColour (colour);
+        g.drawText (text, column, juce::Justification::centredLeft);
+        if (byHand)
+            drawEditedMark (g, (float) column.getX() + juce::GlyphArrangement::getStringWidth (g.getCurrentFont(), text) + 5, centreY);
+    };
+    const auto none = juce::String::fromUTF8 ("\xe2\x80\x93");
     g.setFont (font (14));
-    g.setColour (palette::muted);
-    g.drawText (kindName (s.kind), c.kind, juce::Justification::centredLeft);
+    value (kindName (s.kind), c.kind, palette::muted, edited.kind.has_value());
     g.setFont (font (14.5f, Weight::semibold));
-    g.setColour (s.key.isKnown() ? palette::keyTint : palette::faint);
-    g.drawText (s.key.isKnown() ? s.key.toString() : juce::String::fromUTF8 ("\xe2\x80\x93"), c.key, juce::Justification::centredLeft);
-    g.setColour (s.bpm > 0 ? palette::tempoTint : palette::faint);
-    g.drawText (s.bpm > 0 ? juce::String (s.bpm) : juce::String::fromUTF8 ("\xe2\x80\x93"), c.bpm, juce::Justification::centredLeft);
+    value (s.key.isKnown() ? s.key.toString() : none, c.key, s.key.isKnown() ? palette::keyTint : palette::faint, edited.key.has_value());
+    value (s.bpm > 0 ? juce::String (s.bpm) : none, c.bpm, s.bpm > 0 ? palette::tempoTint : palette::faint, edited.bpm.has_value());
 
     const bool fav = owner.library.isFavorite (s.path);
     const auto starArea = c.star.toFloat().withSizeKeepingCentre (17, 17);

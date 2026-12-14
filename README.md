@@ -23,6 +23,7 @@ The standalone app is optional and gets a Start menu entry. Then, in FL Studio, 
 - **Use a sound**: drag a row, or the big waveform at the bottom, into FL Studio's playlist, channel rack or any sampler. Right-click a row to show it in Explorer or copy its path.
 - **Sort**: click a column title. **Shuffle** puts the results in a random order.
 - **Favorites**: click the star at the end of a row.
+- **Fix a tag**: when a name gives the wrong instrument, type, key or tempo, right-click the row and pick the right one. A small dot marks the values you set. **Reset to detected** goes back to what the name says. Your edits survive rescans and are kept with your favorites.
 
 Cratedig keeps its folder list, favorites and index in `%APPDATA%\Cratedig` on Windows and `~/Library/Application Support/Cratedig` on macOS. Every open Cratedig window shares them.
 
