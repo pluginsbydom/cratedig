@@ -51,9 +51,9 @@ juce::StringArray wordTokens (const juce::String& text)
         juce::String current;
         for (int i = 0; i < raw.length(); ++i)
         {
-            const auto c = raw[i];
-            const auto prev = i > 0 ? raw[i - 1] : 0;
-            const auto next = i + 1 < raw.length() ? raw[i + 1] : 0;
+            const juce::juce_wchar c = raw[i];
+            const juce::juce_wchar prev = i > 0 ? raw[i - 1] : 0;
+            const juce::juce_wchar next = i + 1 < raw.length() ? raw[i + 1] : 0;
             const bool lowerToUpper = juce::CharacterFunctions::isLowerCase (prev) && juce::CharacterFunctions::isUpperCase (c);
             const bool acronymEnd = juce::CharacterFunctions::isUpperCase (prev) && juce::CharacterFunctions::isUpperCase (c)
                                     && juce::CharacterFunctions::isLowerCase (next);
