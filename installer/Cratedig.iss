@@ -16,7 +16,9 @@ AppName=Cratedig
 AppVersion={#AppVersion}
 AppVerName=Cratedig {#AppVersion}
 AppPublisher=Plugins by Dom
+AppPublisherURL=https://github.com/pluginsbydom/cratedig
 AppCopyright=Copyright (c) 2026 Plugins by Dom
+InfoBeforeFile=LICENSING.txt
 VersionInfoVersion={#AppVersion}
 VersionInfoDescription=Cratedig installer
 DefaultDirName={autopf}\Plugins by Dom\Cratedig
@@ -65,7 +67,9 @@ Type: filesandordirs; Name: "{autocf}\VST3\Cratedig.vst3"
 Source: "{#Artefacts}\VST3\Cratedig.vst3\*"; DestDir: "{autocf}\VST3\Cratedig.vst3"; Components: vst3; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#Artefacts}\Standalone\Cratedig.exe"; DestDir: "{app}"; Components: standalone; Flags: ignoreversion
 Source: "cratedig.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "LICENSING.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "AGPL-3.0.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\assets\fonts\OFL.txt"; DestDir: "{app}"; DestName: "Fonts licence (OFL).txt"; Flags: ignoreversion
 
 [Icons]
