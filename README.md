@@ -21,7 +21,7 @@ The standalone app is optional and gets a Start menu entry. Then rescan plugins 
 - **Search** matches every word you type against the file name, the pack and the instrument.
 - **Listen**: click a row to play it once. Up and down arrows step through the list and play each sound, space plays and stops, Escape stops. The volume slider is at the bottom right.
 - **Use a sound**: drag a row, or the big waveform at the bottom, into your DAW's timeline or any sampler. Right-click a row to show it in Explorer or copy its path.
-- **Sort**: click a column title. **Shuffle** puts the results in a random order.
+- **Sort**: click a column title to sort by it, click it again to reverse the order, and a third time to go back to name order. **Shuffle** puts the results in a random order.
 - **Favorites**: click the star at the end of a row.
 - **Fix a tag**: when a name gives the wrong instrument, type, key or tempo, right-click the row and pick the right one. A small dot marks the values you set. **Reset to detected** goes back to what the name says. Your edits survive rescans and are kept with your favorites.
 

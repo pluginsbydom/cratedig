@@ -72,6 +72,7 @@ public:
     Filter filter;
     int sort = 0;
     bool foldersOpen = false;
+    bool sortDescending = false;
 
 private:
     std::atomic<double> tempo { 0 };

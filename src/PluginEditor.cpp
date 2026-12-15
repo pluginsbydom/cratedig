@@ -404,8 +404,9 @@ void ColumnHeader::paint (juce::Graphics& g)
     auto label = [&] (juce::Rectangle<int> r, const char* text, Sort s)
     {
         const bool on = sort == s;
+        const auto arrow = owner.sortDescending() ? " \xe2\x86\x91" : " \xe2\x86\x93";
         g.setColour (on ? palette::accent : palette::faint);
-        g.drawText (juce::String (text) + (on ? juce::String::fromUTF8 (" \xe2\x86\x93") : juce::String()), r,
+        g.drawText (juce::String (text) + (on ? juce::String::fromUTF8 (arrow) : juce::String()), r,
                     juce::Justification::centredLeft);
     };
     label (c.name, "SOUND", Sort::name);
@@ -420,11 +421,11 @@ void ColumnHeader::paint (juce::Graphics& g)
 void ColumnHeader::mouseDown (const juce::MouseEvent& e)
 {
     const auto c = owner.columns (getLocalBounds());
-    if (c.name.contains (e.getPosition()) || c.wave.contains (e.getPosition())) owner.setSort (Sort::name);
-    else if (c.instrument.contains (e.getPosition())) owner.setSort (Sort::instrument);
-    else if (c.kind.contains (e.getPosition())) owner.setSort (Sort::kind);
-    else if (c.key.contains (e.getPosition())) owner.setSort (Sort::key);
-    else if (c.bpm.contains (e.getPosition())) owner.setSort (Sort::bpm);
+    if (c.name.contains (e.getPosition()) || c.wave.contains (e.getPosition())) owner.clickColumn (Sort::name);
+    else if (c.instrument.contains (e.getPosition())) owner.clickColumn (Sort::instrument);
+    else if (c.kind.contains (e.getPosition())) owner.clickColumn (Sort::kind);
+    else if (c.key.contains (e.getPosition())) owner.clickColumn (Sort::key);
+    else if (c.bpm.contains (e.getPosition())) owner.clickColumn (Sort::bpm);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -713,11 +714,22 @@ void Editor::chooseFolder()
                           });
 }
 
-void Editor::setSort (const Sort s)
+void Editor::setSort (const Sort s, const bool descending)
 {
     processor.sort = (int) s;
+    processor.sortDescending = descending;
     refresh();
     list.scrollToEnsureRowIsOnscreen (0);
+}
+
+void Editor::clickColumn (const Sort s)
+{
+    if (sortOrder() != s)
+        setSort (s);
+    else if (! sortDescending())
+        setSort (s, true);
+    else
+        setSort (Sort::none);
 }
 
 void Editor::showMenu (const Sample& s)
@@ -834,14 +846,29 @@ void Editor::refresh()
     }
 
     const auto& samples = *all;
-    auto by = [&] (auto key) { std::stable_sort (visible.begin(), visible.end(), [&] (int a, int b) { return key (samples[(size_t) a]) < key (samples[(size_t) b]); }); };
+    const auto descending = sortDescending();
+    // Sounds with no key or tempo stay at the end in both directions; ties keep name order.
+    auto by = [&] (auto key, auto known)
+    {
+        std::stable_sort (visible.begin(), visible.end(), [&] (int a, int b)
+        {
+            const auto& x = samples[(size_t) a];
+            const auto& y = samples[(size_t) b];
+            if (known (x) != known (y))
+                return known (x);
+            return descending ? key (y) < key (x) : key (x) < key (y);
+        });
+    };
+    auto always = [] (const Sample&) { return true; };
     switch (sortOrder())
     {
-        case Sort::name: break;
-        case Sort::instrument: by ([] (const Sample& s) { return (int) s.instrument; }); break;
-        case Sort::kind: by ([] (const Sample& s) { return (int) s.kind; }); break;
-        case Sort::key: by ([] (const Sample& s) { return s.key.isKnown() ? s.key.tonic * 2 + (s.key.minor ? 1 : 0) : 1000; }); break;
-        case Sort::bpm: by ([] (const Sample& s) { return s.bpm > 0 ? s.bpm : 1000; }); break;
+        case Sort::none: break;
+        case Sort::name: if (descending) std::reverse (visible.begin(), visible.end()); break;
+        case Sort::instrument: by ([] (const Sample& s) { return (int) s.instrument; }, always); break;
+        case Sort::kind: by ([] (const Sample& s) { return (int) s.kind; }, always); break;
+        case Sort::key: by ([] (const Sample& s) { return s.key.tonic * 2 + (s.key.minor ? 1 : 0); },
+                            [] (const Sample& s) { return s.key.isKnown(); }); break;
+        case Sort::bpm: by ([] (const Sample& s) { return s.bpm; }, [] (const Sample& s) { return s.bpm > 0; }); break;
         case Sort::shuffled:
         {
             std::mt19937 rng ((unsigned) shuffleSeed.nextInt());

@@ -119,7 +119,7 @@ private:
     bool dragging = false;
 };
 
-enum class Sort { name, instrument, kind, key, bpm, shuffled };
+enum class Sort { none, name, instrument, kind, key, bpm, shuffled };
 
 class Editor : public juce::AudioProcessorEditor,
                private juce::ListBoxModel,
@@ -143,8 +143,10 @@ public:
     void togglePlayback();
     void dragOut (const Sample&);
     void chooseFolder();
-    void setSort (Sort);
+    void setSort (Sort, bool descending = false);
+    void clickColumn (Sort);   // ascending, then descending, then unsorted
     Sort sortOrder() const { return (Sort) processor.sort; }
+    bool sortDescending() const { return processor.sortDescending; }
     void refresh();
 
     struct Columns
