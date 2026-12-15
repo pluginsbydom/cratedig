@@ -1073,7 +1073,7 @@ void Editor::paint (juce::Graphics& g)
         g.drawText ("Point Cratedig at your sounds", r.removeFromTop (36), juce::Justification::centred);
         g.setColour (palette::muted);
         g.setFont (font (16));
-        g.drawFittedText ("Add any folder of samples: your Splice downloads, packs you bought, your own bounces. "
+        g.drawFittedText ("Add any folder of samples: your downloads, packs you bought, your own bounces. "
                           "Cratedig reads the instrument, key and tempo from the file and folder names.",
                           r.removeFromTop (60), juce::Justification::centred, 3);
     }

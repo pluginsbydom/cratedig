@@ -53,7 +53,7 @@ Name: "plugin"; Description: "VST3 plugin only"
 Name: "custom"; Description: "Custom"; Flags: iscustom
 
 [Components]
-Name: "vst3"; Description: "VST3 plugin (for FL Studio and other hosts)"; Types: full plugin custom; Flags: fixed
+Name: "vst3"; Description: "VST3 plugin (for your DAW)"; Types: full plugin custom; Flags: fixed
 Name: "standalone"; Description: "Standalone app (browse and drag sounds outside a DAW)"; Types: full
 
 [Tasks]
@@ -93,14 +93,14 @@ begin
   if IsAdminInstallMode then
     WizardForm.FinishedLabel.Caption :=
       'Cratedig is installed in ' + Folder + '.' + #13#10#13#10 +
-      'In FL Studio, open Options > Manage plugins and click Find installed plugins. ' +
-      'Cratedig then appears under Generators.' + #13#10#13#10 +
+      'Rescan plugins in your DAW. ' +
+      'Cratedig then appears with your instruments.' + #13#10#13#10 +
       'Your folders, favorites and tag edits are kept in %APPDATA%\Cratedig, and uninstalling leaves them there.'
   else
     WizardForm.FinishedLabel.Caption :=
       'Cratedig is installed for you only, in ' + Folder + '.' + #13#10#13#10 +
-      'FL Studio does not look in this folder by default. In Options > Manage plugins, ' +
-      'add it to the plugin search paths, then click Find installed plugins.' + #13#10#13#10 +
+      'Rescan plugins in your DAW. Some DAWs do not look in this folder by default: ' +
+      'if the plugin is missing, add the folder to your plugin search paths and rescan.' + #13#10#13#10 +
       'Your folders, favorites and tag edits are kept in %APPDATA%\Cratedig, and uninstalling leaves them there.';
   WizardForm.AdjustLabelHeight(WizardForm.FinishedLabel);
 end;
