@@ -1,17 +1,17 @@
 # Cratedig
 
-Cratedig is a sample browser for the sound folders you already have, as a VST3 plugin and a standalone app. Add any folder, such as your Splice downloads, packs you bought, or your own bounces, and Cratedig lists every sound in it with its instrument, whether it is a loop or a one-shot, its key and its tempo. Filter on those, listen, and drag the sound into your project.
+Cratedig is a sample browser for the sound folders you already have, as a VST3 plugin and a standalone app. Add any folder, such as downloaded samples, packs you bought, or your own bounces, and Cratedig lists every sound in it with its instrument, whether it is a loop or a one-shot, its key and its tempo. Filter on those, listen, and drag the sound into your project.
 
-Cratedig reads all of this from the file and folder names, the same names that sample packs and Splice already use: `OS_4AM_90_Perc_Loop_Kingston_1.wav` is a percussion loop at 90 BPM, and `Cymatics - 808 Mob 808 1 - C.wav` is an 808 one-shot in C. It never moves, renames or changes your files.
+Cratedig reads all of this from the file and folder names, the same names that most sample packs already use: `Perc_Loop_Shaker_90_1.wav` is a percussion loop at 90 BPM, and `808 Deep - C.wav` is an 808 one-shot in C. It never moves, renames or changes your files.
 
 ## Install
 
 Run `Cratedig-Setup.exe` on Windows 10 or 11 (64-bit). It asks whether to install for all users or just you:
 
-- **All users** (needs admin) puts the VST3 in `C:\Program Files\Common Files\VST3`, where FL Studio already looks.
-- **Just me** puts it in `%LOCALAPPDATA%\Programs\Common\VST3`. Add that folder to FL Studio's plugin search paths.
+- **All users** (needs admin) puts the VST3 in `C:\Program Files\Common Files\VST3`, where DAWs already look.
+- **Just me** puts it in `%LOCALAPPDATA%\Programs\Common\VST3`. Add that folder to your DAW's plugin search paths.
 
-The standalone app is optional and gets a Start menu entry. Then, in FL Studio, open Options > Manage plugins and click Find installed plugins. Uninstall from Windows Settings > Apps; your folders, favorites and tag edits in `%APPDATA%\Cratedig` stay.
+The standalone app is optional and gets a Start menu entry. Then rescan plugins in your DAW. Uninstall from Windows Settings > Apps; your folders, favorites and tag edits in `%APPDATA%\Cratedig` stay.
 
 ## Use it
 
@@ -20,14 +20,14 @@ The standalone app is optional and gets a Start menu entry. Then, in FL Studio, 
 - **Filters**: click instrument chips to keep only those instruments. The number on each chip is how many sounds it would show. Click a piano key to keep one key, and **Major** or **Minor** to keep one mode. Drag both ends of the tempo slider to keep a BPM range. In a DAW, **Project 128** keeps sounds at the project's tempo.
 - **Search** matches every word you type against the file name, the pack and the instrument.
 - **Listen**: click a row to play it once. Up and down arrows step through the list and play each sound, space plays and stops, Escape stops. The volume slider is at the bottom right.
-- **Use a sound**: drag a row, or the big waveform at the bottom, into FL Studio's playlist, channel rack or any sampler. Right-click a row to show it in Explorer or copy its path.
+- **Use a sound**: drag a row, or the big waveform at the bottom, into your DAW's timeline or any sampler. Right-click a row to show it in Explorer or copy its path.
 - **Sort**: click a column title. **Shuffle** puts the results in a random order.
 - **Favorites**: click the star at the end of a row.
 - **Fix a tag**: when a name gives the wrong instrument, type, key or tempo, right-click the row and pick the right one. A small dot marks the values you set. **Reset to detected** goes back to what the name says. Your edits survive rescans and are kept with your favorites.
 
 Cratedig keeps its folder list, favorites, tag edits and index in `%APPDATA%\Cratedig` on Windows and `~/Library/Application Support/Cratedig` on macOS. Every open Cratedig window shares them.
 
-In FL Studio, load Cratedig as a generator from the plugin database. It plays the preview through its mixer track.
+In your DAW, load Cratedig as an instrument. It plays the preview through its own track.
 
 ## What it reads from names
 
